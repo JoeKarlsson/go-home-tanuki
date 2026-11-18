@@ -28,7 +28,7 @@ npx playwright install chromium firefox webkit   # once
 npm test           # builds the site and plays it in Playwright, with axe
 npm run lint
 npm run build      # production build in dist/
-npm run images     # redraw the icons and social card (build and run `npx vite preview --port 4173` first)
+npm run images     # redraw the icons and social card (build and run `npx vite preview --port 4175` first)
 ```
 
 Sprites in `public/images` are lossless WebP, and the music and phone ring in
