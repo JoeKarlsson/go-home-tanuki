@@ -1,4 +1,5 @@
 // Phaser is loaded globally via script tag
+import { trackEvent, scoreBucket } from '../analytics.js';
 
 const game = {};
 let starfield;
@@ -737,6 +738,7 @@ function restartGame() {
   isDeathScreen = false;
   runTimers = [];
 
+  trackEvent('Replay');
   game.state.start('game');
 }
 
@@ -748,7 +750,9 @@ function finalScore() {
   const totalScore = baseScore + distanceBonus + comboBonus;
 
   gameOverText.text = `GAME OVER\nSCORE: ${totalScore}`;
-  if (typeof lastScore !== 'number' || lastScore < totalScore) {
+  const isHighScore = typeof lastScore !== 'number' || lastScore < totalScore;
+  trackEvent('Game Over', { score: scoreBucket(totalScore), high_score: isHighScore });
+  if (isHighScore) {
     lastScore = totalScore;
     lastScoreText.text = lastScore;
     saveHighScore(totalScore);

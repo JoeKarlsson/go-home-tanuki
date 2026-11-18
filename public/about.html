@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' https://plausible.joekarlsson.io; connect-src 'self' https://plausible.joekarlsson.io; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <title>About Go Home Tanuki (You're Drunk)</title>
     <meta
@@ -17,6 +17,7 @@
     <meta name="theme-color" content="#000033" />
     <meta name="color-scheme" content="only dark" />
     <link rel="icon" href="/favicon.png" type="image/png" />
+    <script src="/analytics.js" defer></script>
     <style>
       html,
       body {

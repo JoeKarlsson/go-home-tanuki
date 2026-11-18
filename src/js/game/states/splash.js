@@ -1,4 +1,5 @@
 // Phaser is loaded globally via script tag
+import { trackEvent } from '../analytics.js';
 
 const splash = function () { };
 
@@ -74,6 +75,7 @@ splash.prototype.startGame = function () {
     return;
   }
   this.starting = true;
+  trackEvent('Game Start', { embedded: window.self !== window.top });
   [text, phone, message, title, tanuki, shops, youDrunk]
     .filter(Boolean)
     .forEach((item, index, items) => {
