@@ -19,7 +19,7 @@
   "author": "Joe Karlsson",
   "license": "MIT",
   "dependencies": {
-    "phaser-ce": "2.21.0"
+    "phaser-ce": "2.22.0"
   },
   "engines": {
     "node": ">=22"
