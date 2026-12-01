@@ -6,8 +6,7 @@ let progressText;
 let splashAssetsLoaded = false;
 
 load.prototype.preload = function () {
-  // Load splash assets here instead of in preloader
-  // Note: Audio will be loaded after user interaction to avoid AudioContext issues
+  // Sound loads later, on the title screen (splash.js)
   this.game.load.image('splash-1', 'images/splash/splash-main.webp');
   this.game.load.image('shop', 'images/splash/all-shops.webp');
   this.game.load.image('splash-text', 'images/splash/go-home-tanuki-text.webp');
@@ -15,24 +14,19 @@ load.prototype.preload = function () {
   this.game.load.image('youdrunk', 'images/splash/youredrunk.webp');
   this.game.load.image('splash-message-box', 'images/splash/phone-message.webp');
 
-  // Start loading
   this.game.load.start();
 };
 
 load.prototype.create = function () {
-  // Center the plaque
   plaque = this.add.image(512, 384, 'plaque');
   plaque.anchor.set(0.5);
 
-  // Enhanced loading UI
   this.createLoadingUI();
 
-  // Check if assets are loaded
   this.checkLoadingProgress();
 };
 
 load.prototype.createLoadingUI = function () {
-  // Loading tips array
   this.loadingTips = [
     "Tip: Collect sake to increase your drunkness!",
     "Tip: Avoid obstacles like clouds and rocks!",
@@ -41,15 +35,12 @@ load.prototype.createLoadingUI = function () {
     "Tip: Click to flap your wings!"
   ];
 
-  // Progress bar background (centered, much lower on screen)
   this.progressBarBg = this.add.graphics();
   this.progressBarBg.lineStyle(4, 0xffffff, 1);
-  this.progressBarBg.drawRect(312, 700, 400, 20); // Moved much lower
+  this.progressBarBg.drawRect(312, 700, 400, 20);
 
-  // Progress bar fill
   this.progressBar = this.add.graphics();
 
-  // Progress text (centered, much lower)
   progressText = this.add.text(512, 660, 'Loading splash assets...', {
     font: 'bold 20px monospace',
     fill: '#ffffff',
@@ -59,7 +50,6 @@ load.prototype.createLoadingUI = function () {
   });
   progressText.anchor.set(0.5);
 
-  // Loading tip text (centered, much lower)
   this.tipText = this.add.text(512, 750, this.loadingTips[0], {
     font: '16px monospace',
     fill: '#ffff00',
@@ -69,7 +59,6 @@ load.prototype.createLoadingUI = function () {
   });
   this.tipText.anchor.set(0.5);
 
-  // Animated loading dots (centered, much lower)
   this.loadingDots = this.add.text(512, 780, '...', {
     font: 'bold 28px monospace',
     fill: '#00ff00',
@@ -79,22 +68,18 @@ load.prototype.createLoadingUI = function () {
   });
   this.loadingDots.anchor.set(0.5);
 
-  // Animate loading dots
   this.add.tween(this.loadingDots).to({ alpha: 0.3 }, 500, Phaser.Easing.Linear.None, true, 0, -1, true);
 
-  // Rotate tip text every 2 seconds
   this.tipRotationTimer = this.time.events.loop(2000, this.rotateTip, this);
 
 };
 
 load.prototype.checkLoadingProgress = function () {
-  // Check if we have all splash assets (excluding audio for now)
   const splashKeys = ['splash-1', 'shop', 'splash-text', 'splash-phone', 'youdrunk', 'splash-message-box'];
   const loadedCount = splashKeys.filter(key => this.game.cache.checkImageKey(key)).length;
   const totalAssets = splashKeys.length;
   const percentage = Math.round((loadedCount / totalAssets) * 100);
 
-  // Update progress text and bar
   progressText.text = `Loading splash assets... ${percentage}%`;
   this.updateProgressBar(percentage);
 
@@ -103,16 +88,13 @@ load.prototype.checkLoadingProgress = function () {
     progressText.text = 'Loading complete!';
     this.updateProgressBar(100);
 
-    // Stop tip rotation
     this.time.events.remove(this.tipRotationTimer);
 
-    // Proceed to splash screen
     this.time.events.add(Phaser.Timer.SECOND * 0.5, this.checkmarkFunc, this);
     this.time.events.add(Phaser.Timer.SECOND * 1, this.checkmarkFunc2, this);
     this.time.events.add(Phaser.Timer.SECOND * 1.5, this.underlineFunc, this);
     this.time.events.add(Phaser.Timer.SECOND * 2, this.loadSplash, this);
   } else if (loadedCount < totalAssets) {
-    // Check again in 100ms
     this.time.events.add(Phaser.Timer.SECOND * 0.1, this.checkLoadingProgress, this);
   }
 };
@@ -128,16 +110,13 @@ load.prototype.rotateTip = function () {
   const currentIndex = this.loadingTips.indexOf(this.tipText.text);
   const nextIndex = (currentIndex + 1) % this.loadingTips.length;
 
-  // Fade out current tip
   this.add.tween(this.tipText).to({ alpha: 0 }, 200, Phaser.Easing.Linear.None, true).onComplete.add(() => {
     this.tipText.text = this.loadingTips[nextIndex];
-    // Fade in new tip
     this.add.tween(this.tipText).to({ alpha: 1 }, 200, Phaser.Easing.Linear.None, true);
   });
 };
 
 load.prototype.update = function () {
-  // Background preload gameplay assets
   if (!this.gameplayAssetsStarted) {
     this.gameplayAssetsStarted = true;
     this.preloadGameplayAssets();
@@ -145,7 +124,6 @@ load.prototype.update = function () {
 };
 
 load.prototype.preloadGameplayAssets = function () {
-  // Load gameplay assets in background (excluding audio to avoid AudioContext issues)
   this.game.load.image('ground2', 'images/grasstile_dark.webp');
   this.game.load.image('starfield', 'images/starfield.webp');
   this.game.load.image('seat', 'images/Seat_Large_1.webp');
@@ -165,7 +143,6 @@ load.prototype.preloadGameplayAssets = function () {
   this.game.load.start();
 };
 
-// helper functions
 load.prototype.checkmarkFunc = function () {
   this.add.image(350, 260, 'checkmark');
 };
@@ -177,7 +154,6 @@ load.prototype.checkmarkFunc2 = function () {
 load.prototype.underlineFunc = function () {
   this.add.image(350, 525, 'underline');
 };
-
 
 load.prototype.loadSplash = function () {
   this.game.state.start('splash');

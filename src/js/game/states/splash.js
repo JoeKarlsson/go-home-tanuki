@@ -17,14 +17,12 @@ splash.prototype.preload = function () {
 };
 
 splash.prototype.create = function () {
-  // Load audio after user interaction to avoid AudioContext issues
-  this.loadAudioAfterInteraction();
+  this.loadAudio();
 
-  // Use placeholder background if starfield isn't loaded yet
+  // The starfield loads in the background on the loading card; plain night sky if it isn't in yet
   if (this.game.cache.checkImageKey('starfield')) {
     this.starfield = this.add.tileSprite(0, 0, 1024, 768, 'starfield');
   } else {
-    // Simple gradient background as fallback
     this.starfield = this.add.graphics();
     this.starfield.beginFill(0x000033);
     this.starfield.drawRect(0, 0, 1024, 768);
@@ -47,12 +45,10 @@ splash.prototype.create = function () {
   this.time.events.add(Phaser.Timer.SECOND * 4.5, this.addYouDrunk, this);
 };
 
-splash.prototype.loadAudioAfterInteraction = function () {
-  // Load audio files after user interaction
+splash.prototype.loadAudio = function () {
   this.game.load.audio('ringing', 'audio/ringing.mp3');
   this.game.load.audio('music', 'audio/music.mp3');
 
-  // Play ringing sound once loaded
   this.game.load.onLoadComplete.add(() => {
     if (this.game.cache.checkSoundKey('ringing')) {
       this.sound = this.sound.play('ringing');
@@ -86,7 +82,6 @@ splash.prototype.startGame = function () {
     });
 };
 
-// helper functions
 splash.prototype.addPhone = function () {
   phone = this.add.image(325, 400, 'splash-phone');
 };
