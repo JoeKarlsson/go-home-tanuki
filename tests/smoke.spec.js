@@ -148,3 +148,12 @@ test('the game links to its about page from the corner buttons', async ({ page }
   await expect(page.locator('.about-link')).toBeVisible();
   await expect(page.locator('.about-link')).toHaveAttribute('href', '/about.html');
 });
+
+test('a title screen image that fails to load stops on an error instead of hanging silently', async ({ page }) => {
+  const consoleErrors = [];
+  page.on('console', (message) => message.type() === 'error' && consoleErrors.push(message.text()));
+  await page.route('**/images/splash/phone.webp', (route) => route.abort());
+  await page.goto('/');
+  await expect.poll(() => consoleErrors.join('\n')).toContain('Title screen images failed to load: splash-phone');
+  expect(await page.evaluate(() => window.game.state.current)).toBe('load');
+});

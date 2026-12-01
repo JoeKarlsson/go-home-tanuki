@@ -3,7 +3,6 @@
 const load = function () { };
 let plaque;
 let progressText;
-let splashAssetsLoaded = false;
 
 load.prototype.preload = function () {
   // Sound loads later, on the title screen (splash.js)
@@ -23,7 +22,7 @@ load.prototype.create = function () {
 
   this.createLoadingUI();
 
-  this.checkLoadingProgress();
+  this.checkSplashAssets();
 };
 
 load.prototype.createLoadingUI = function () {
@@ -74,29 +73,25 @@ load.prototype.createLoadingUI = function () {
 
 };
 
-load.prototype.checkLoadingProgress = function () {
+// Phaser runs create only after preload finishes, and a file that failed to
+// load never reaches the cache, so anything missing here is a load error.
+load.prototype.checkSplashAssets = function () {
   const splashKeys = ['splash-1', 'shop', 'splash-text', 'splash-phone', 'youdrunk', 'splash-message-box'];
-  const loadedCount = splashKeys.filter(key => this.game.cache.checkImageKey(key)).length;
-  const totalAssets = splashKeys.length;
-  const percentage = Math.round((loadedCount / totalAssets) * 100);
+  const missingKeys = splashKeys.filter(key => !this.game.cache.checkImageKey(key));
+  this.time.events.remove(this.tipRotationTimer);
 
-  progressText.text = `Loading splash assets... ${percentage}%`;
-  this.updateProgressBar(percentage);
-
-  if (loadedCount === totalAssets && !splashAssetsLoaded) {
-    splashAssetsLoaded = true;
-    progressText.text = 'Loading complete!';
-    this.updateProgressBar(100);
-
-    this.time.events.remove(this.tipRotationTimer);
-
-    this.time.events.add(Phaser.Timer.SECOND * 0.5, this.checkmarkFunc, this);
-    this.time.events.add(Phaser.Timer.SECOND * 1, this.checkmarkFunc2, this);
-    this.time.events.add(Phaser.Timer.SECOND * 1.5, this.underlineFunc, this);
-    this.time.events.add(Phaser.Timer.SECOND * 2, this.loadSplash, this);
-  } else if (loadedCount < totalAssets) {
-    this.time.events.add(Phaser.Timer.SECOND * 0.1, this.checkLoadingProgress, this);
+  if (missingKeys.length > 0) {
+    progressText.text = 'Could not load the game. Reload to try again.';
+    console.error(`Title screen images failed to load: ${missingKeys.join(', ')}`);
+    return;
   }
+
+  progressText.text = 'Loading complete!';
+  this.updateProgressBar(100);
+  this.time.events.add(Phaser.Timer.SECOND * 0.5, this.checkmarkFunc, this);
+  this.time.events.add(Phaser.Timer.SECOND * 1, this.checkmarkFunc2, this);
+  this.time.events.add(Phaser.Timer.SECOND * 1.5, this.underlineFunc, this);
+  this.time.events.add(Phaser.Timer.SECOND * 2, this.loadSplash, this);
 };
 
 load.prototype.updateProgressBar = function (percentage) {
