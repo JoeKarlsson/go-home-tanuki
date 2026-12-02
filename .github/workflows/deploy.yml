@@ -62,3 +62,8 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Send the sitemap to IndexNow
+        uses: JoeKarlsson/.github/indexnow/submit@7efbc74c5aad78d4eb293b6f3d3f9f8bacd05e30
+        with:
+          host: tanuki.joekarlsson.com
+          key: 3f2c5fdcb9f2e702575b06b3412a87b2
