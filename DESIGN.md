@@ -64,7 +64,7 @@ Page control buttons: 44x44px, radius 6px, no border, no shadow. About page imag
 
 The sound toggle swaps between speaker and speaker-with-X icons (`.is-muted`). Both buttons blur after a click so the spacebar keeps flapping.
 
-**Links** (about, 404): gold underlined; focus 3px white outline on the about page. Hover not styled. 404 focus not styled beyond the browser default.
+**Links** (about, 404): gold underlined; focus 3px white outline on the about page. The about page's closing `.links` row pads each link 0.5rem top and bottom so it is a 44px tap target. Hover not styled. 404 focus not styled beyond the browser default.
 
 **In-game text**: no interactive controls inside the canvas; click, tap or space flaps and restarts.
 
