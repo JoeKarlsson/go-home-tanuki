@@ -43,12 +43,20 @@ The title logo, "You're drunk" and loading-card lettering are images in `public/
 
 ## Layout
 
-- Game: fixed 1024x768 logical canvas (`src/js/game/properties.js`), scaled with Phaser `SHOW_ALL` to fit any window without cropping, centered with navy letterbox bars (`src/js/game/states/boot.js`). Same on a phone and at 2560px; only the bars change.
-- Before Phaser is ready, `splash-main.webp` is shown as a fixed `object-fit: contain` poster so the first paint matches the canvas.
+- Game: fixed 1024x768 logical canvas (`src/js/game/properties.js`); see Responsive behavior for how it scales.
 - HUD: top-left column at x=20, rows at y=20/60/100/140; high score at x=250, y=20; achievements centered at (512, 100); game over at (512, 300), restart prompt at (512, 400).
 - Loading card (`load.js`): plaque centered; status text at y=660, bar at y=688, tip at y=724, pulsing dots at y=748, all inside the 768px canvas.
 - Page controls: a row fixed bottom-right, 12px from the edges (or the safe-area inset), 8px gap.
 - About page: one column, max 36rem, padding 3rem top, 4rem bottom.
+
+## Responsive behavior
+
+- **Breakpoints**: none. No `@media` width queries or JS width checks anywhere; the canvas scales and the about page is one fluid column.
+- **Canvas scaling**: Phaser CE `ScaleManager.SHOW_ALL` with `pageAlignHorizontally` and `pageAlignVertically` (`src/js/game/states/boot.js`) fits the 1024x768 canvas inside the window without cropping, centered, with navy `#000033` letterbox bars (a 4:3 game: bars top and bottom on a phone held upright, left and right on a wide monitor). `#game` is `100svh` tall and `html, body` are `overflow: hidden` (`index.html`). The renderer is `Phaser.AUTO` at the default resolution of 1, so on a 2x or 3x screen the 1024x768 backing store is stretched by CSS rather than drawn at device pixel ratio.
+- **First paint**: until Phaser has scaled the canvas, `splash-main.webp` sits as a fixed `object-fit: contain` poster at `100svh`, so the letterbox matches; boot.js removes it on the first resize callback.
+- **Phone (390 px) and 320 px**: the game is a small 4:3 band in the middle of the screen with tall bars; the about page is one column with `max(1rem, env(safe-area-inset-left))` side padding. No sideways scroll on either page at 320, 390 or 1440 px (checked headless, 2026-12-08).
+- **Wide (2560 px)**: the canvas grows to the window height (1440px tall, 1920px wide on a 2560x1440 screen) with navy bars at the sides; the about page stays 36rem wide on navy.
+- **Touch**: the canvas has `touch-action: none`; a tap anywhere flaps or starts (Phaser `input.onDown`, `src/js/game/states/game.js`, `splash.js`), same as click or spacebar. The page controls are 44x44px, fixed bottom right at `max(12px, env(safe-area-inset-*))`; the full screen button shows only where `document.fullscreenEnabled`. No `(hover: hover)` or `(pointer: coarse)` rules: hover only raises opacity.
 
 ## Shapes and depth
 
