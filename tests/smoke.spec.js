@@ -157,3 +157,29 @@ test('a title screen image that fails to load stops on an error instead of hangi
   await expect.poll(() => consoleErrors.join('\n')).toContain('Title screen images failed to load: splash-phone');
   expect(await page.evaluate(() => window.game.state.current)).toBe('load');
 });
+
+test('the loading card shows real progress, with every line inside the canvas', async ({ page }) => {
+  // Hold back the last title-screen image so the card stays up part way through
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route('**/images/splash/phone-message.webp', async (route) => { await held; await route.continue(); });
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.waitForFunction(() => window.game?.state?.current === 'load'
+    && window.game.state.getCurrentState().progressBar?.graphicsData.length > 0);
+  const card = await page.evaluate(() => {
+    const state = window.game.state.getCurrentState();
+    const bottom = (text) => text.y + text.height * (1 - text.anchor.y);
+    return {
+      barWidth: state.progressBar.graphicsData[0].shape.width,
+      dotsBottom: bottom(state.loadingDots),
+      tipBottom: bottom(state.tipText),
+      canvasHeight: window.game.height
+    };
+  });
+  expect(card.barWidth).toBeGreaterThan(0);
+  expect(card.barWidth).toBeLessThan(396);
+  expect(card.dotsBottom).toBeLessThanOrEqual(card.canvasHeight);
+  expect(card.tipBottom).toBeLessThanOrEqual(card.canvasHeight);
+  release();
+  await page.waitForFunction(() => window.game.state.current === 'splash');
+});

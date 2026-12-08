@@ -46,6 +46,7 @@ The title logo, "You're drunk" and loading-card lettering are images in `public/
 - Game: fixed 1024x768 logical canvas (`src/js/game/properties.js`), scaled with Phaser `SHOW_ALL` to fit any window without cropping, centered with navy letterbox bars (`src/js/game/states/boot.js`). Same on a phone and at 2560px; only the bars change.
 - Before Phaser is ready, `splash-main.webp` is shown as a fixed `object-fit: contain` poster so the first paint matches the canvas.
 - HUD: top-left column at x=20, rows at y=20/60/100/140; high score at x=250, y=20; achievements centered at (512, 100); game over at (512, 300), restart prompt at (512, 400).
+- Loading card (`load.js`): plaque centered; status text at y=660, bar at y=688, tip at y=724, pulsing dots at y=748, all inside the 768px canvas.
 - Page controls: a row fixed bottom-right, 12px from the edges (or the safe-area inset), 8px gap.
 - About page: one column, max 36rem, padding 3rem top, 4rem bottom.
 
@@ -70,7 +71,7 @@ The sound toggle swaps between speaker and speaker-with-X icons (`.is-muted`). B
 ## Motion
 
 - Title screen: phone, message, title and "You're drunk" appear at 2s, 3s, 4s and 4.5s; the message box shakes (150ms quadratic in-out, repeating). Starting slides everything off left over 1000ms linear.
-- Loading card: tips fade out and in over 200ms each every 2s; loading dots pulse to 30% alpha over 500ms, looping; checkmarks and underline appear at 0.5s, 1s, 1.5s.
+- Loading card: the red bar fills one step per title-screen file as it arrives (`onFileComplete`); tips fade out and in over 200ms each every 2s; loading dots pulse to 30% alpha over 500ms, looping; checkmarks and underline appear at 0.5s, 1s, 1.5s.
 - Game: speed lines and a player trail when moving fast; sake, flap, crash and dust particle bursts (600-1200ms fades); flap tilts the tanuki up. Achievements fade out over 2000ms. GAME OVER fades in over 500ms; the restart prompt pulses to 30% alpha over 800ms sinusoidal, looping.
 - Logic steps at a fixed 60 per second so scrolling speed matches on 60Hz and 120Hz screens (`boot.js`).
 - Reduced motion: not handled; everything above runs regardless.
@@ -96,5 +97,4 @@ The sound toggle swaps between speaker and speaker-with-X icons (`.is-muted`). B
 - No reduced-motion handling for any in-game animation, flashing prompt or particles.
 - Pressed state of the page controls is not styled; link hover is not styled on the about and 404 pages; the 404 link has no custom focus ring.
 - No hover or focus transitions on the page controls (instant opacity change).
-- The loading card's pulsing dots are drawn at y=780 on the 768px-tall canvas (`load.js`), so they sit mostly off screen.
 - Sprite colors are in the image files and are not listed here.

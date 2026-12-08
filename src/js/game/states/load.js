@@ -5,6 +5,13 @@ let plaque;
 let progressText;
 
 load.prototype.preload = function () {
+  // The card goes up here, not in create, so it shows while the files load
+  // (preloader.js already loaded the plaque); create only runs once they're done.
+  plaque = this.add.image(512, 384, 'plaque');
+  plaque.anchor.set(0.5);
+  this.createLoadingUI();
+  this.game.load.onFileComplete.add(this.updateProgressBar, this);
+
   // Sound loads later, on the title screen (splash.js)
   this.game.load.image('splash-1', 'images/splash/splash-main.webp');
   this.game.load.image('shop', 'images/splash/all-shops.webp');
@@ -17,11 +24,8 @@ load.prototype.preload = function () {
 };
 
 load.prototype.create = function () {
-  plaque = this.add.image(512, 384, 'plaque');
-  plaque.anchor.set(0.5);
-
-  this.createLoadingUI();
-
+  // The gameplay files load next, in the background; they mustn't restart the bar
+  this.game.load.onFileComplete.remove(this.updateProgressBar, this);
   this.checkSplashAssets();
 };
 
@@ -36,7 +40,7 @@ load.prototype.createLoadingUI = function () {
 
   this.progressBarBg = this.add.graphics();
   this.progressBarBg.lineStyle(4, 0xffffff, 1);
-  this.progressBarBg.drawRect(312, 700, 400, 20);
+  this.progressBarBg.drawRect(312, 688, 400, 20);
 
   this.progressBar = this.add.graphics();
 
@@ -49,7 +53,7 @@ load.prototype.createLoadingUI = function () {
   });
   progressText.anchor.set(0.5);
 
-  this.tipText = this.add.text(512, 750, this.loadingTips[0], {
+  this.tipText = this.add.text(512, 724, this.loadingTips[0], {
     font: '16px monospace',
     fill: '#ffff00',
     align: 'center',
@@ -58,7 +62,7 @@ load.prototype.createLoadingUI = function () {
   });
   this.tipText.anchor.set(0.5);
 
-  this.loadingDots = this.add.text(512, 780, '...', {
+  this.loadingDots = this.add.text(512, 748, '...', {
     font: 'bold 28px monospace',
     fill: '#00ff00',
     align: 'center',
@@ -87,7 +91,6 @@ load.prototype.checkSplashAssets = function () {
   }
 
   progressText.text = 'Loading complete!';
-  this.updateProgressBar(100);
   this.time.events.add(Phaser.Timer.SECOND * 0.5, this.checkmarkFunc, this);
   this.time.events.add(Phaser.Timer.SECOND * 1, this.checkmarkFunc2, this);
   this.time.events.add(Phaser.Timer.SECOND * 1.5, this.underlineFunc, this);
@@ -97,7 +100,7 @@ load.prototype.checkSplashAssets = function () {
 load.prototype.updateProgressBar = function (percentage) {
   this.progressBar.clear();
   this.progressBar.beginFill(0xff0000, 1);
-  this.progressBar.drawRect(314, 702, (396 * percentage / 100), 16);
+  this.progressBar.drawRect(314, 690, (396 * percentage / 100), 16);
   this.progressBar.endFill();
 };
 
