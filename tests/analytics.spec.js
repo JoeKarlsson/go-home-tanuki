@@ -12,6 +12,7 @@ test('a run sends Game Start, Game Over and Replay once each', async ({ page, is
     window.events = [];
     window.plausible = (name, options) => window.events.push([name, options?.props]);
   });
+  await page.clock.install();
   await page.goto('/');
   const canvas = page.locator('#game canvas');
   const tapOrClick = () => (isMobile ? canvas.tap() : canvas.click());
@@ -24,7 +25,7 @@ test('a run sends Game Start, Game Over and Replay once each', async ({ page, is
     rocks.getFirstExists(false).reset(player.x, player.y);
   });
   await expect.poll(() => page.evaluate(() => window.events.length)).toBe(2);
-  await page.waitForTimeout(2200);
+  await page.clock.runFor(2200);
   await tapOrClick();
   await expect.poll(() => page.evaluate(() => window.events.length)).toBe(3);
 

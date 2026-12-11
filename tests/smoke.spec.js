@@ -65,6 +65,7 @@ test('plays from the title screen into a flight without errors, fitting the scre
 
 test('a crash shows the score, and a tap or click starts a fresh run', async ({ page, isMobile }) => {
   const errors = watchForErrors(page);
+  await page.clock.install();
   await page.goto('/');
   const canvas = page.locator('#game canvas');
   const tapOrClick = () => (isMobile ? canvas.tap() : canvas.click());
@@ -89,7 +90,7 @@ test('a crash shows the score, and a tap or click starts a fresh run', async ({ 
   expect(Number(savedScore)).toBeGreaterThan(0);
 
   // Restart is allowed two seconds after the crash; it must work without a keyboard
-  await page.waitForTimeout(2200);
+  await page.clock.runFor(2200);
   await tapOrClick();
   await expect.poll(() => page.evaluate(() => window.game.state.states.game.player.alive)).toBe(true);
   expect(await page.evaluate(() => window.game.time.slowMotion)).toBe(1);
